@@ -1,0 +1,9 @@
+build/
+debug/
+release/
+.vscode/
+*.elf
+*.bin
+*.hex
+*.o
+test_logic
