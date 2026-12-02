@@ -33,7 +33,7 @@ void BOARD_InitPins(void){
     p=digital; p.inputBuffer=kPORT_InputBufferDisable;
     PORT_SetPinConfig(PORT1,10U,&p); PORT_SetPinConfig(PORT2,2U,&p);
     p=digital; p.pullSelect=kPORT_PullUp; PORT_SetPinConfig(PORT1,7U,&p);
-    p=digital; p.mux=kPORT_MuxAlt4; PORT_SetPinConfig(PORT3,28U,&p);
+    p=digital; p.mux=kPORT_MuxAlt4; PORT_SetPinConfig(PORT1,14U,&p);
     PORT_SetPinConfig(PORT3,1U,&digital); PORT_SetPinConfig(PORT3,31U,&digital);
     Park_PwmMux(0);
     const gpio_pin_config_t out={kGPIO_DigitalOutput,0U}, in={kGPIO_DigitalInput,0U};

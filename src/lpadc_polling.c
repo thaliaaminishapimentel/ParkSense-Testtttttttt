@@ -46,7 +46,7 @@ static void timers_init(void){
     CTIMER_RegisterCallBack(CTIMER2,&tick_cb,kCTIMER_SingleCallback);CTIMER_SetupMatch(CTIMER2,kCTIMER_Match_0,&match);EnableIRQ(CTIMER2_IRQn);CTIMER_StartTimer(CTIMER2);
     CLOCK_AttachClk(kFRO_HF_to_CTIMER0);CLOCK_SetClockDiv(kCLOCK_DivCTIMER0,1U);RESET_ReleasePeripheralReset(kCTIMER0_RST_SHIFT_RSTn);
     CLOCK_EnableClock(kCLOCK_GateINPUTMUX0);RESET_ReleasePeripheralReset(kINPUTMUX0_RST_SHIFT_RSTn);
-    INPUTMUX_AttachSignal(INPUTMUX0,0U,kINPUTMUX_CtimerInp12ToTimer0Captsel);
+    INPUTMUX_AttachSignal(INPUTMUX0,0U,kINPUTMUX_CtimerInp10ToTimer0Captsel);
     CTIMER_GetDefaultConfig(&c);c.prescale=CLOCK_GetCTimerClkFreq(0U)/1000000U-1U;CTIMER_Init(CTIMER0,&c);
     CTIMER_RegisterCallBack(CTIMER0,&capture_cb,kCTIMER_SingleCallback);EnableIRQ(CTIMER0_IRQn);CTIMER_StartTimer(CTIMER0);
     CLOCK_AttachClk(kFRO_HF_to_CTIMER1);CLOCK_SetClockDiv(kCLOCK_DivCTIMER1,1U);RESET_ReleasePeripheralReset(kCTIMER1_RST_SHIFT_RSTn);
@@ -108,5 +108,5 @@ static void command(char *s){if(!strcmp(s,"STATUS")){report();return;}if(!strcmp
 static void uart_service(void){static char line[64];static unsigned n;static bool drop,cr;unsigned budget=64U;
     if(overflow){DisableIRQ(LPUART0_IRQn);overflow=false;rt=rh;EnableIRQ(LPUART0_IRQn);drop=true;}
     while(rt!=rh&&budget--){char c=(char)rx[rt];rt=(rt+1U)%256U;if(c=='\n'&&cr){cr=false;continue;}cr=c=='\r';if(c=='\n'||c=='\r'){if(drop)send("ERR OVERFLOW\r\n");else if(n){line[n]='\0';command(line);}n=0U;drop=false;}else if(!drop){if(n<63U)line[n++]=c;else drop=true;}}}
-int main(void){BOARD_InitHardware();adc_init();uart_init();timers_init();dac_init();bus_init();GPIO_SetPinInterruptChannel(GPIO1,BUTTON,kGPIO_InterruptOutput0);GPIO_GpioClearInterruptFlags(GPIO1,1UL<<BUTTON);GPIO_SetPinInterruptConfig(GPIO1,BUTTON,kGPIO_InterruptEitherEdge);EnableIRQ(GPIO1_IRQn);send("ParkSense listo. HELP\r\n");uint32_t report_at=0U;
+int main(void){BOARD_InitHardware();adc_init();uart_init();timers_init();dac_init();bus_init();GPIO_GpioClearInterruptFlags(GPIO1,1UL<<BUTTON);GPIO_SetPinInterruptConfig(GPIO1,BUTTON,kGPIO_InterruptEitherEdge);EnableIRQ(GPIO1_IRQn);send("ParkSense listo. HELP\r\n");uint32_t report_at=0U;
     for(;;){uint32_t now=ms;sonar_service(now);adc_service(now);button_service(now);uart_service();outputs();bus_service(now,mm,threshold,mode(),valid);if((uint32_t)(now-report_at)>=1000U){report_at=now;report();}}}
